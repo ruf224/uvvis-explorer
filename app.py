@@ -118,7 +118,7 @@ digraph G {
                 "Cut-off (nm)": [190, 190, 195, 205, 210, 233, 245, 330],
             }),
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
         )
         st.caption("Choose a solvent whose cut-off is at least ~20 nm below the band you want to measure. "
                    "Use quartz cuvettes below ~320 nm (glass and plastic absorb).")
@@ -222,7 +222,7 @@ with tabs[1]:
         st.info("Press ▶ Play on the chart. Only a photon whose energy equals ΔE is absorbed; "
                 "its wavelength is shorter (wave drawn tighter) because higher energy = shorter λ.")
     with c2:
-        st.plotly_chart(make_animation(low, up, absorbed), use_container_width=True)
+        st.plotly_chart(make_animation(low, up, absorbed), width="stretch")
 
 # ----------------------------------------------------------------------------
 # TAB 3 - Beer-Lambert lab
@@ -253,7 +253,7 @@ with tabs[2]:
                                    line=dict(width=3)))
         fig.update_layout(xaxis_title="Wavelength (nm)", yaxis_title="Absorbance (A)", height=330,
                           margin=dict(l=10, r=10, t=10, b=10))
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
     st.subheader("Calibration curve & real-world deviations")
     d1, d2 = st.columns([1, 2])
@@ -275,7 +275,7 @@ with tabs[2]:
         fig2.add_trace(go.Scatter(x=cs, y=pred, mode="lines", name=f"Linear fit (R² = {r2:.4f})"))
         fig2.update_layout(xaxis_title="Concentration (µM)", yaxis_title="Absorbance", height=330,
                            margin=dict(l=10, r=10, t=10, b=10), legend=dict(orientation="h", y=-0.25))
-        st.plotly_chart(fig2, use_container_width=True)
+        st.plotly_chart(fig2, width="stretch")
     u1, u2 = st.columns(2)
     a_unk = u1.number_input("Measured absorbance of your unknown", 0.0, 3.0, 0.40, 0.01)
     if slope > 0:
@@ -304,7 +304,7 @@ with tabs[3]:
     fig3.update_layout(xaxis_title="Number of conjugated C=C bonds in linear polyene",
                        yaxis_title="λmax (nm)", height=360, margin=dict(l=10, r=10, t=10, b=10),
                        legend=dict(orientation="h", y=-0.25))
-    st.plotly_chart(fig3, use_container_width=True)
+    st.plotly_chart(fig3, width="stretch")
     st.caption("More conjugation → smaller HOMO-LUMO gap → longer λmax. The simple model captures the trend but "
                "overestimates for long chains; β-carotene (11 C=C) absorbs near 450 nm, which is why it looks orange.")
 
@@ -530,7 +530,7 @@ def explore_tab():
                     st.error("Could not read that file. Use two numeric columns: wavelength, absorbance.")
             fig.update_layout(xaxis_title="Wavelength (nm)", yaxis_title="Absorbance (predicted)", height=360,
                               margin=dict(l=10, r=10, t=10, b=10), legend=dict(orientation="h", y=-0.25))
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
             peak = a_pred.max()
             if peak < 0.05:
                 st.info("Predicted absorbance is very low at this concentration - increase concentration "
@@ -540,7 +540,7 @@ def explore_tab():
         df["Conc. for A = 0.7 (µM)"] = (0.7 / (df["ε (L/mol/cm)"] * path) * 1e6).round(1)
         df["Observable?"] = np.where(df["λmax (nm)"] >= 200, "Yes", "Far UV - no")
         st.subheader("Detected chromophores and expected bands")
-        st.dataframe(df, hide_index=True, use_container_width=True)
+        st.dataframe(df, hide_index=True, width="stretch")
         longest = df["λmax (nm)"].max()
         if longest > 400:
             st.success(f"A band near {longest:.0f} nm lies in the visible region: the compound is likely coloured.")
@@ -585,3 +585,4 @@ with tabs[5]:
             else:
                 st.error(f"Q{i + 1}: not quite - the answer is **{opts[correct]}**.")
         st.metric("Score", f"{score} / {len(QUIZ)}")
+
