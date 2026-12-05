@@ -1,4 +1,6 @@
 """UV-Vis Spectroscopy Explorer - Streamlit app (module 1 of a spectroscopy learning platform)."""
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
@@ -30,6 +32,58 @@ def smoothstep(t):
     return t * t * (3 - 2 * t)
 
 
+DATA_DIR = Path(__file__).parent / "data"
+LIT_COLS = ["drug", "synonyms", "lambda_max_nm", "eps", "a1_1", "medium", "drug_class", "source", "verified"]
+
+
+@st.cache_data
+def load_literature():
+    try:
+        return pd.read_csv(DATA_DIR / "uv_literature.csv", dtype=str).fillna("")
+    except Exception:
+        return pd.DataFrame(columns=LIT_COLS)
+
+
+@st.cache_data
+def load_fg():
+    try:
+        return pd.read_csv(DATA_DIR / "functional_groups.csv")
+    except Exception:
+        return pd.DataFrame(columns=["group", "example", "transition", "lambda_min_nm", "lambda_max_nm",
+                                     "eps_min", "eps_max", "notes"])
+
+
+def get_lit():
+    """Base literature table + any rows the user uploaded this session."""
+    base = load_literature()
+    extra = st.session_state.get("lit_extra")
+    if extra is not None and not extra.empty:
+        return pd.concat([base, extra], ignore_index=True)
+    return base
+
+
+def lit_values(cell):
+    out = []
+    for v in str(cell).replace(",", ";").split(";"):
+        try:
+            out.append(float(v.strip()))
+        except ValueError:
+            pass
+    return out
+
+
+def lit_lookup(name):
+    n = name.strip().lower()
+    df = get_lit()
+    if not n or df.empty:
+        return df.iloc[0:0]
+    keep = []
+    for _, r in df.iterrows():
+        names = [r["drug"].lower()] + [s.strip().lower() for s in str(r["synonyms"]).split(";") if s.strip()]
+        keep.append(n in names)
+    return df[keep]
+
+
 # ----------------------------------------------------------------------------
 # Page header + sidebar
 # ----------------------------------------------------------------------------
@@ -51,6 +105,7 @@ tabs = st.tabs([
     "4 · Conjugation & λmax",
     "5 · Explore a compound",
     "6 · Quiz",
+    "7 · Literature & groups",
 ])
 
 # ----------------------------------------------------------------------------
@@ -500,6 +555,7 @@ def explore_tab():
         st.error("Could not parse that structure. Check the SMILES string.")
         return
 
+    lit = lit_lookup(query)
     left, right = st.columns([1, 2])
     with left:
         st.image(Draw.MolToImage(mol, size=(360, 300)), caption=title)
@@ -531,6 +587,12 @@ def explore_tab():
                     a_pred += r["ε (L/mol/cm)"] * gaussian(wl, r["λmax (nm)"], 40 if r["ε (L/mol/cm)"] >= 1000 else 30) \
                         * path * conc * 1e-6
             fig = go.Figure(go.Scatter(x=wl, y=a_pred, mode="lines", line=dict(width=3), name="Predicted"))
+            for cell in lit["lambda_max_nm"]:
+                for v in lit_values(cell):
+                    fig.add_vline(x=v, line_dash="dot", line_color="#d62728")
+            if not lit.empty:
+                fig.add_trace(go.Scatter(x=[None], y=[None], mode="lines", name="Literature λmax",
+                                         line=dict(color="#d62728", dash="dot")))
             up = st.file_uploader("Overlay your experimental spectrum (CSV: wavelength_nm, absorbance)",
                                   type=["csv", "txt"])
             if up is not None:
@@ -559,6 +621,28 @@ def explore_tab():
         st.caption("Notes: " + " · ".join(sorted({ch["note"] for ch in found.values()})))
         st.caption("Practical tip: choose a solvent with a UV cut-off ≥ 20 nm below your λmax, and tune the "
                    "concentration so that A falls between 0.1 and 1.0.")
+
+
+    if not lit.empty:
+        st.subheader("📚 Literature λmax")
+        show = lit.copy()
+        show["Status"] = np.where(show["verified"].str.upper() == "Y", "✅ verified", "⚠ unverified seed")
+        st.dataframe(show[["drug", "lambda_max_nm", "medium", "eps", "a1_1", "source", "Status"]],
+                     hide_index=True, width="stretch")
+        lit_vals = [v for cell in lit["lambda_max_nm"] for v in lit_values(cell)]
+        if df.empty:
+            st.info("The rule-based method found no chromophore here, but the literature reports absorption. "
+                    "The rule table is incomplete for this structure - add the group in tab 7.")
+        elif lit_vals:
+            pred = df["λmax (nm)"].astype(float).tolist()
+            cols = st.columns(min(3, len(lit_vals)))
+            for col, lv in zip(cols, lit_vals[:3]):
+                nearest = min(pred, key=lambda p: abs(p - lv))
+                col.metric(f"Literature {lv:.0f} nm", f"predicted {nearest:.0f} nm", f"{nearest - lv:+.0f} nm",
+                           delta_color="off")
+        st.caption("Literature λmax depends on solvent and pH - always compare in the same medium.")
+    else:
+        st.caption("No literature entry for this name yet. Add one in tab 7 (CSV upload) or edit data/uv_literature.csv.")
 
 
 with tabs[4]:
@@ -597,3 +681,135 @@ with tabs[5]:
             else:
                 st.error(f"Q{i + 1}: not quite - the answer is **{opts[correct]}**.")
         st.metric("Score", f"{score} / {len(QUIZ)}")
+
+
+# ----------------------------------------------------------------------------
+# TAB 7 - Literature database & functional-group guide
+# ----------------------------------------------------------------------------
+def literature_tab():
+    st.header("Literature λmax and functional-group guide")
+    sub = st.tabs(["💊 Drug λmax database", "🧩 Functional group → wavelength", "🔎 Reverse lookup"])
+
+    # ---- drug database ----
+    with sub[0]:
+        lit = get_lit()
+        up = st.file_uploader("Add your own rows (CSV with the same columns as the template below)", type="csv",
+                              key="lit_up")
+        if up is not None:
+            try:
+                extra = pd.read_csv(up, dtype=str).fillna("")
+                for c in LIT_COLS:
+                    if c not in extra.columns:
+                        extra[c] = ""
+                st.session_state["lit_extra"] = extra[LIT_COLS]
+                lit = get_lit()
+                st.success(f"Added {len(extra)} rows for this session.")
+            except Exception:
+                st.error("Could not read that CSV.")
+        q1, q2 = st.columns([2, 1])
+        text = q1.text_input("Search drug / synonym / class / medium", "")
+        lo, hi = q2.slider("Show λmax within (nm)", 190, 800, (190, 800))
+        mask = []
+        for _, r in lit.iterrows():
+            hay = " ".join(str(v) for v in r.values).lower()
+            vals = lit_values(r["lambda_max_nm"])
+            mask.append((text.lower() in hay) and any(lo <= v <= hi for v in vals))
+        view = lit[mask] if len(lit) else lit
+        n_ver = int((view["verified"].str.upper() == "Y").sum()) if len(view) else 0
+        m1, m2 = st.columns(2)
+        m1.metric("Entries shown", len(view))
+        m2.metric("Verified against a source", f"{n_ver} / {len(view)}")
+        if len(view) and n_ver < len(view):
+            st.warning("Seed values are from general literature and are NOT yet checked. Before using any value in "
+                       "a report or publication, confirm it in the IP / BP / USP monograph, Clarke's Analysis of Drugs "
+                       "and Poisons, or the original paper, then change `verified` to Y and fill in `source`.")
+        st.dataframe(view, hide_index=True, width="stretch")
+        rows = []
+        for _, r in view.iterrows():
+            for i, v in enumerate(lit_values(r["lambda_max_nm"])):
+                rows.append({"drug": r["drug"] + (f" ({r['medium']})" if r["medium"] else ""), "λmax": v,
+                             "band": "main" if i == 0 else "other"})
+        if rows:
+            d = pd.DataFrame(rows)
+            fig = go.Figure()
+            for band, sym in (("main", "circle"), ("other", "circle-open")):
+                s = d[d["band"] == band]
+                fig.add_trace(go.Scatter(x=s["λmax"], y=s["drug"], mode="markers", name=band,
+                                         marker=dict(size=11, symbol=sym)))
+            fig.add_vrect(x0=400, x1=700, fillcolor="rgba(120,200,120,0.10)", line_width=0)
+            fig.update_layout(height=max(320, 22 * d["drug"].nunique() + 120), xaxis_title="λmax (nm)",
+                              xaxis_range=[190, 700], margin=dict(l=10, r=10, t=10, b=10),
+                              legend=dict(orientation="h", y=-0.12))
+            st.plotly_chart(fig, width="stretch")
+            st.caption("Green band = visible region. Same drug can appear twice because λmax depends on the medium.")
+        st.download_button("⬇ Download database (CSV)", lit.to_csv(index=False).encode("utf-8"),
+                           "uv_literature.csv", "text/csv")
+        with st.expander("How to add or verify entries"):
+            st.markdown(
+                "Edit `data/uv_literature.csv` on GitHub (pencil icon → commit) or upload rows above.\n\n"
+                "- `lambda_max_nm`: main band first, others after semicolons, e.g. `267;373;444`\n"
+                "- `eps`: molar absorptivity (L/mol/cm) if known; `a1_1`: specific absorbance A(1 %, 1 cm), "
+                "the pharmacopoeial convention (ε = A1%1cm × MW / 10)\n"
+                "- `medium`: solvent **and pH** - λmax shifts with both, so add a separate row per medium\n"
+                "- `source`: monograph, book page or DOI; `verified`: Y only after you checked it\n"
+                "- Synonyms are separated by semicolons (so names containing commas are safe)"
+            )
+
+    # ---- functional group table ----
+    with sub[1]:
+        fg = load_fg()
+        q = st.text_input("Search group, example or transition (e.g. 'phenol', 'n→π*')", "", key="fg_q")
+        view = fg[fg.apply(lambda r: q.lower() in " ".join(map(str, r.values)).lower(), axis=1)] if q else fg
+        st.dataframe(view, hide_index=True, width="stretch")
+        if len(view):
+            fig = go.Figure(go.Bar(y=view["group"], x=view["lambda_max_nm"] - view["lambda_min_nm"],
+                                   base=view["lambda_min_nm"], orientation="h",
+                                   hovertext=view["example"], marker=dict(color="#4a6fa5")))
+            fig.add_vrect(x0=400, x1=700, fillcolor="rgba(120,200,120,0.12)", line_width=0)
+            fig.add_vrect(x0=200, x1=400, fillcolor="rgba(150,100,255,0.08)", line_width=0)
+            fig.update_layout(height=max(320, 22 * len(view) + 120), xaxis_title="Typical λmax range (nm)",
+                              xaxis_range=[110, 700], yaxis=dict(autorange="reversed"),
+                              margin=dict(l=10, r=10, t=10, b=10))
+            st.plotly_chart(fig, width="stretch")
+        st.markdown(
+            """
+**Rules of thumb**
+- **More conjugation** → λmax moves to longer wavelength (red / bathochromic shift) and ε increases.
+- **Auxochromes** (–OH, –OR, –NR₂) on a chromophore red-shift and intensify its bands.
+- **Ionisation changes the spectrum:** phenol → phenolate shifts red in base; aniline → anilinium shifts blue in acid (it looks like benzene).
+- **Polar solvents:** π→π* bands usually red-shift slightly; n→π* bands blue-shift (hydrogen bonding stabilises the lone pair).
+- **ε tells you the transition type:** ε > 10,000 is allowed π→π*; ε < 100 is a forbidden n→π*.
+"""
+        )
+        st.caption("Ranges are typical textbook values (e.g. Silverstein; Pavia; Mabry for flavonoids) and depend on solvent.")
+
+    # ---- reverse lookup ----
+    with sub[2]:
+        st.write("Measured a λmax on an unknown compound? Find which groups could explain it.")
+        r1, r2, r3 = st.columns(3)
+        lam = r1.number_input("Observed λmax (nm)", 150.0, 800.0, 270.0, 1.0)
+        tol = r2.slider("Tolerance (± nm)", 0, 40, 10)
+        eps_obs = r3.number_input("Observed ε (0 = unknown)", 0.0, 500000.0, 0.0, 100.0)
+        fg = load_fg()
+        hits = fg[(fg["lambda_min_nm"] - tol <= lam) & (fg["lambda_max_nm"] + tol >= lam)].copy()
+        if not hits.empty:
+            centre = (hits["lambda_min_nm"] + hits["lambda_max_nm"]) / 2
+            hits["distance (nm)"] = (centre - lam).abs().round(0)
+
+            def eps_flag(r):
+                if eps_obs <= 0 or pd.isna(r["eps_min"]) or pd.isna(r["eps_max"]):
+                    return "?"
+                return "✅" if r["eps_min"] / 3 <= eps_obs <= r["eps_max"] * 3 else "✗"
+
+            hits["ε consistent?"] = hits.apply(eps_flag, axis=1)
+            hits = hits.sort_values("distance (nm)")
+            st.dataframe(hits[["group", "example", "transition", "lambda_min_nm", "lambda_max_nm", "eps_min",
+                               "eps_max", "ε consistent?", "distance (nm)"]], hide_index=True, width="stretch")
+            st.caption("Several groups can overlap at one wavelength - use ε, pH/solvent shifts and other techniques "
+                       "(IR, NMR, MS) to decide. ε is matched within a factor of 3.")
+        else:
+            st.info("No group in the table matches. Increase the tolerance or add a row to data/functional_groups.csv.")
+
+
+with tabs[6]:
+    literature_tab()
