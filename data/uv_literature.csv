@@ -1,0 +1,28 @@
+drug,synonyms,lambda_max_nm,eps,a1_1,medium,drug_class,source,verified
+Caffeine,"1,3,7-trimethylxanthine",273,9700,,Water,Xanthine / CNS stimulant,Seed value from general literature - verify against IP/BP/USP monograph,N
+Paracetamol,acetaminophen;4-acetamidophenol,243,,,0.1 M HCl or water-methanol,Analgesic / antipyretic,Seed value from general literature - verify against IP/BP/USP monograph,N
+Paracetamol,acetaminophen;4-acetamidophenol,257,,715,0.1 M NaOH,Analgesic / antipyretic,Seed value from general literature - verify against IP/BP/USP monograph,N
+Aspirin,acetylsalicylic acid,229;276,,,Methanol / ethanol (approx.),NSAID,Seed value from general literature - verify against IP/BP/USP monograph,N
+Salicylic acid,2-hydroxybenzoic acid,234;303,,,Water / methanol (shifts with pH),Keratolytic / NSAID precursor,Seed value from general literature - verify against IP/BP/USP monograph,N
+Ibuprofen,,222;264;273,,,Methanol / ethanol,NSAID,Seed value from general literature - verify against IP/BP/USP monograph,N
+Diclofenac sodium,diclofenac,276,,,Methanol / water,NSAID,Seed value from general literature - verify against IP/BP/USP monograph,N
+Metformin hydrochloride,metformin,233,,,Water,Biguanide / antidiabetic,Seed value from general literature - verify against IP/BP/USP monograph,N
+Atenolol,,275;225,,,Water / methanol,Beta blocker,Seed value from general literature - verify against IP/BP/USP monograph,N
+Propranolol hydrochloride,propranolol,290;319;213,,,Water / methanol,Beta blocker,Seed value from general literature - verify against IP/BP/USP monograph,N
+Ciprofloxacin,,277,,,0.1 M HCl / water,Fluoroquinolone antibiotic,Seed value from general literature - verify against IP/BP/USP monograph,N
+Theophylline,,271,,,0.1 M HCl / water,Xanthine / bronchodilator,Seed value from general literature - verify against IP/BP/USP monograph,N
+Riboflavin,vitamin B2,267;373;444,,,Water,Vitamin,Seed value from general literature - verify against IP/BP/USP monograph,N
+Cyanocobalamin,vitamin B12,361;278;550,,207,Water,Vitamin,Seed value from general literature - verify against IP/BP/USP monograph,N
+Ascorbic acid,vitamin C,265,,,"Water, neutral",Vitamin / antioxidant,Seed value from general literature - verify against IP/BP/USP monograph,N
+Ascorbic acid,vitamin C,243,,,Dilute acid (e.g. 0.01 M HCl),Vitamin / antioxidant,Seed value from general literature - verify against IP/BP/USP monograph,N
+Nicotinamide,niacinamide;vitamin B3,262,,,Water,Vitamin,Seed value from general literature - verify against IP/BP/USP monograph,N
+Curcumin,,425,,,Methanol / ethanol,Natural product (curcuminoid),Seed value from general literature - verify against IP/BP/USP monograph,N
+Quercetin,,370;255,,,Methanol,Natural product (flavonol),Seed value from general literature - verify against IP/BP/USP monograph,N
+Amlodipine besylate,amlodipine,237;360,,,Methanol,Calcium channel blocker,Seed value from general literature - verify against IP/BP/USP monograph,N
+Atorvastatin calcium,atorvastatin,246,,,Methanol,Statin,Seed value from general literature - verify against IP/BP/USP monograph,N
+Losartan potassium,losartan,234,,,Water / methanol,Angiotensin receptor blocker,Seed value from general literature - verify against IP/BP/USP monograph,N
+Cetirizine hydrochloride,cetirizine,231,,,Water,Antihistamine,Seed value from general literature - verify against IP/BP/USP monograph,N
+Chlorpheniramine maleate,chlorpheniramine;chlorphenamine,261,,,Water / 0.1 M HCl,Antihistamine,Seed value from general literature - verify against IP/BP/USP monograph,N
+Omeprazole,,302,,,0.1 M NaOH / methanol,Proton pump inhibitor,Seed value from general literature - verify against IP/BP/USP monograph,N
+Doxorubicin hydrochloride,doxorubicin,480;233;252;290,,,Water,Anthracycline anticancer,Seed value from general literature - verify against IP/BP/USP monograph,N
+Methylene blue,,664;612;292,,,Water,Dye / antidote,Seed value from general literature - verify against IP/BP/USP monograph,N
