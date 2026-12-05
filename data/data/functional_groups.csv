@@ -1,0 +1,47 @@
+group,example,transition,lambda_min_nm,lambda_max_nm,eps_min,eps_max,notes
+"Alkane (C–C, C–H)",ethane,σ→σ*,120,135,,,Vacuum UV only; solvents are transparent above 200 nm
+"Alcohol / ether (–OH, –O–)","methanol, diethyl ether",n→σ*,175,190,150,1500,Far UV
+Aliphatic amine (–NR₂),trimethylamine,n→σ*,190,230,600,4000,Lost on protonation
+Thiol / sulfide,dimethyl sulfide,n→σ*,205,235,1000,1500,
+Alkyl bromide / iodide,CH₃I (258 nm),n→σ*,200,265,200,500,C–I longest; C–Cl is far UV
+Isolated C=C,ethene,π→π*,165,190,10000,15000,Not seen on standard instruments
+Isolated C≡C,acetylene,π→π*,170,190,1000,6000,
+Ketone C=O,acetone,n→π*,270,300,10,30,Weak; blue-shifts in polar/protic solvents
+Aldehyde C=O,acetaldehyde,n→π*,280,300,10,20,Weak
+Carboxylic acid / ester,acetic acid,n→π*,200,215,40,100,Near solvent cut-off
+Amide,acetamide,n→π*,205,220,60,160,Peptide bond π→π* near 190 nm
+Conjugated diene,"1,3-butadiene (217)",π→π*,215,250,10000,25000,Woodward–Fieser base 217 nm
+Conjugated triene,"1,3,5-hexatriene (258)",π→π*,250,275,20000,40000,~+30–40 nm per extra C=C
+Long polyene (≥ 6 C=C),β-carotene (450),π→π*,400,500,80000,150000,Visible: coloured compound
+"α,β-Unsaturated carbonyl (π→π*)",mesityl oxide (230),π→π*,215,250,8000,20000,Woodward–Fieser rules apply
+"α,β-Unsaturated carbonyl (n→π*)",mesityl oxide (326),n→π*,310,330,10,100,Weak
+Benzene ring (E2 band),benzene (204),π→π*,200,210,6000,9000,
+Benzene ring (B band),benzene (255),π→π*,250,265,150,250,Fine structure in non-polar solvents
+Phenol / aryl ether,"phenol (210, 270)",π→π*,265,280,1200,2500,Auxochrome shifts B band
+Phenolate (phenol in base),"phenoxide (235, 287)",π→π*,285,295,2500,3500,Red shift on ionisation: pH-dependent
+Aniline (free base),"aniline (230, 280)",π→π*,275,285,1200,1700,
+Anilinium (protonated amine),anilinium (254),π→π*,250,260,150,250,Blue shift in acid: looks like benzene
+Benzoic acid / benzoate,"benzoic acid (230, 273)",π→π*,270,280,800,1100,
+Aryl ketone / aldehyde (π→π*),acetophenone (240),π→π*,240,250,10000,15000,Conjugated C=O
+Aryl ketone / aldehyde (n→π*),acetophenone (319),n→π*,315,325,40,100,Weak
+Aromatic nitro (charge transfer),nitrobenzene (252),π→π* / CT,250,270,7000,10000,Weak n→π* near 330–340 nm (ε ~100–150)
+Aliphatic nitro,nitromethane (271),n→π*,270,280,10,30,
+Aryl alkene (styrene / stilbene),styrene (248); trans-stilbene (295),π→π*,245,300,14000,28000,Extended conjugation
+Aryl azo (π→π*),azobenzene (320),π→π*,315,330,15000,22000,
+Azo (n→π*),azobenzene (440),n→π*,350,450,100,500,Weak visible band: azo dyes are coloured
+Naphthalene-type fused ring,"naphthalene (221, 275, 312)",π→π*,270,315,250,6000,"Strongest band ~220 nm (ε ~100,000)"
+Anthracene-type fused ring,"anthracene (252, 356)",π→π*,340,380,5000,10000,Strong band ~250 nm
+Pyridine-type heteroaromatic,pyridine (251),π→π*,250,255,2000,2500,
+Imidazole,imidazole (207),π→π*,205,215,3000,6000,
+Nucleobases (purines / pyrimidines),adenine (260),π→π*,255,275,8000,15000,DNA/RNA quantified at 260 nm
+Guanidine / amidine (e.g. metformin),metformin (233),π→π* / n→π*,225,240,,,Approximate; weak chromophore in the far UV
+Tryptophan residue,tryptophan (280),π→π*,278,282,5000,5700,Proteins quantified at 280 nm
+Tyrosine residue,tyrosine (275),π→π*,274,277,1300,1500,
+Phenylalanine residue,phenylalanine (257),π→π*,255,260,150,250,
+Peptide bond,polypeptide,π→π*,190,230,,,Protein backbone (far UV / CD range)
+Flavonoid band II (A-ring),"flavone, quercetin (255)",π→π*,240,285,10000,25000,Mabry classification of flavonoids
+Flavonoid band I (B-ring cinnamoyl),"flavone (~300–350), flavonol (~350–385)",π→π*,300,390,15000,40000,Shifted by –OH substitution and AlCl₃/NaOAc reagents
+Chalcone,chalcone (~310–370),π→π*,310,370,20000,30000,
+Coumarin,"coumarin (274, 311)",π→π*,270,315,6000,12000,
+p-Quinone,"p-benzoquinone (240, 280, 435)",π→π* / n→π*,240,250,20000,25000,Weak n→π* near 430–450 nm
+Curcuminoid (diferuloylmethane),curcumin (425),π→π*,410,435,40000,60000,Yellow-orange
