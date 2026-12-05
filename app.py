@@ -4,6 +4,9 @@ import pandas as pd
 import plotly.graph_objects as go
 import requests
 import streamlit as st
+import streamlit.components.v1 as components
+
+from animations import INSTRUMENT_HTML, PRINCIPLE_HTML
 
 try:
     from rdkit import Chem
@@ -55,6 +58,15 @@ tabs = st.tabs([
 # ----------------------------------------------------------------------------
 with tabs[0]:
     st.header("How UV-Vis spectroscopy works")
+    anim = st.tabs(["🎬 Animated principle", "🎬 Animated instrument"])
+    with anim[0]:
+        st.caption("A photon is absorbed only when its energy equals the orbital gap. Drag the sliders and watch.")
+        components.html(PRINCIPLE_HTML, height=640, scrolling=True)
+    with anim[1]:
+        st.caption("Follow the light through the spectrophotometer while the spectrum is recorded live.")
+        components.html(INSTRUMENT_HTML, height=820, scrolling=True)
+    st.divider()
+    st.subheader("📖 Notes")
     left, right = st.columns([1.2, 1])
     with left:
         st.markdown(
@@ -585,4 +597,3 @@ with tabs[5]:
             else:
                 st.error(f"Q{i + 1}: not quite - the answer is **{opts[correct]}**.")
         st.metric("Score", f"{score} / {len(QUIZ)}")
-
